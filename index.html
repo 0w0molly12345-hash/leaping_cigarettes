@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>熄蒂而坐 - Leaping Cigarettess</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & Babel CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700;900&display=swap");
+      body {
+        font-family: "Noto Sans TC", sans-serif;
+        background-color: #020617;
+        margin: 0;
+        overflow: hidden;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      iframe {
+        filter: grayscale(0.2) contrast(1.1);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      // 🏗️ 內建 Lucide 圖示組件適配
+      const Icon = ({ name, size = 24, className = "" }) => {
+        const [svg, setSvg] = useState("");
+        useEffect(() => {
+          if (window.lucide) {
+            const icon = window.lucide.icons[name];
+            if (icon) setSvg(window.lucide.createIcons());
+          }
+        }, [name]);
+        // 由於 CDN 環境限制，這裡直接使用字串標籤模擬常用圖示
+        const icons = {
+          Search: (
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={className}
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          ),
+          X: (
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={className}
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          ),
+          Clock: (
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={className}
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          ),
+          MousePointer2: (
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={className}
+            >
+              <path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z" />
+              <path d="m13 13 6 6" />
+            </svg>
+          ),
+          Eye: (
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={className}
+            >
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          ),
+          Lock: (
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={className}
+            >
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          ),
+          AlertCircle: (
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={className}
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" x2="12" y1="8" y2="12" />
+              <line x1="12" x2="12.01" y1="16" y2="16" />
+            </svg>
+          ),
+          ZoomIn: (
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={className}
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" x2="16.65" y1="21" y2="16.65" />
+              <line x1="11" x2="11" y1="8" y2="14" />
+              <line x1="8" x2="14" y1="11" y2="11" />
+            </svg>
+          ),
+          Image: (
+            <svg
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={className}
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+          ),
+        };
+        return icons[name] || null;
+      };
+
+      const ASSETS = {
+        logo: "https://lh3.googleusercontent.com/u/0/d/1btkzie6vzrzuBbt1en5ZLLwpGQz-9xPP",
+        landingBg:
+          "https://lh3.googleusercontent.com/u/0/d/1DshLVwEtiiE_8X0kHYy4oIEwb7ZXk_6n",
+        mainBg:
+          "https://lh3.googleusercontent.com/u/0/d/1DshLVwEtiiE_8X0kHYy4oIEwb7ZXk_6n",
+        brandEnglish: "Leaping Cigarettes",
+        brandColor: "#D26900",
+      };
+
+      const RAW_DATA = [
+        {
+          id: 1,
+          code: "MSE-JGN-001",
+          lat: 25.057917,
+          lng: 121.522389,
+          time: "2026.02.23 10:01",
+          photo: "1vT6TOX-FfZkzeHD8vnD50xs3O5ZPIzmg",
+          thumb: "1lh4e4G3RUpiwJT6fBzL-Tc4WO3cTPf9o",
+        },
+        {
+          id: 2,
+          code: "MSE-FXN-002",
+          lat: 25.058472,
+          lng: 121.544333,
+          time: "2026.02.23 10:33",
+          photo: "12b3j431ERhLtAKNbba6DNl06xMcCcF2p",
+          thumb: "1agExorWKeFTd6xbo7fYIsz4K8QhjPDM4",
+        },
+        {
+          id: 3,
+          code: "MQE-JGN-003",
+          lat: 25.046806,
+          lng: 121.517,
+          time: "2025.12.02 08:20",
+          photo: "17sEaoiGogpZirgYrbTMlyiA55ddyCWyz",
+          thumb: "1OXU12wGuzxHPKTWWoxoO2-IEdzcAPCEV",
+        },
+        {
+          id: 4,
+          code: "NJE-JGN-004",
+          lat: 25.046806,
+          lng: 121.517,
+          time: "2026.02.23 11:44",
+          photo: "1BCTJbGFuaj5G1QolYk-2FRqL0AAEkQVc",
+          thumb: "13mlWpf52OH9pqy3n_h2K_ad8FWNZGHfI",
+        },
+        {
+          id: 5,
+          code: "MSE-SMR-005",
+          lat: 25.060944,
+          lng: 121.549611,
+          time: "2026.02.23 12:10",
+          photo: "1RNuWiJLbNBG5ZMHhOdDdgLvF-kMlWW3l",
+          thumb: "1W31Alx8sh_FsfaINv7rCYtyrWjFFfDrm",
+        },
+        {
+          id: 6,
+          code: "NJE-DHN-006",
+          lat: 25.050972,
+          lng: 121.549222,
+          time: "2026.02.23 14:10",
+          photo: "1irW6AN6EYx3woC20GscuXV4vKrY-SIna",
+          thumb: "1jBXlThFVZR8qplulKBxLUyQoOTKLEP94",
+        },
+        {
+          id: 7,
+          code: "MSE-SMR-007",
+          lat: 25.059083,
+          lng: 121.563806,
+          time: "2026.02.23 14:23",
+          photo: "13kzf27_sqOjKZxl1e1hECe6FMc7DeaWV",
+          thumb: "1b4ti_04e1VxtmJyj-pdin5H_dYpUVstN",
+        },
+        {
+          id: 8,
+          code: "NJE-XSN-008",
+          lat: 25.052583,
+          lng: 121.527806,
+          time: "2026.02.23 15:15",
+          photo: "19q81VYoQxrLwyF-KohK0f9ZTVvY8EGIk",
+          thumb: "1fJvptry8uzTZysB7ToSUlH7wJwyLXs4j",
+        },
+        {
+          id: 9,
+          code: "CVB-JSN-009",
+          lat: 25.045556,
+          lng: 121.530444,
+          time: "2026.02.23 15:34",
+          photo: "11HFRMz6BGdq0BL3SwwdMq9SsDuZXQmeR",
+          thumb: "1qqBUxoKQpSxPIlUmyquoMtCoDsLT4_s0",
+        },
+        {
+          id: 10,
+          code: "CVB-JSN-010",
+          lat: 25.0485,
+          lng: 121.520472,
+          time: "2026.02.23 15:42",
+          photo: "13NdgNn63zhJpaexDtP7gJKp95kdUHT-w",
+          thumb: "1NSt-p8mGaizMaNyM0t-TQo5wCOQpqyJC",
+        },
+        {
+          id: 11,
+          code: "CVB-FXS-011",
+          lat: 25.04575,
+          lng: 121.543194,
+          time: "2026.02.23 16:08",
+          photo: "1VcSh1X2BMyL5rUKS_FNxRAF_6NfxLi8F",
+          thumb: "179c41tnbFt5meAupD8VSmMROP8AnkJ7i",
+        },
+        {
+          id: 12,
+          code: "ZXE-JSS-012",
+          lat: 25.042833,
+          lng: 121.529083,
+          time: "2026.02.23 16:46",
+          photo: "1_wcr0sVsi-DC71zMem-MgRsSP1d8Khnp",
+          thumb: "1XyFM5s1RNcDYFVNfQ0zjkoqKoxmt_fOg",
+        },
+        {
+          id: 13,
+          code: "XYR-JSS-013",
+          lat: 25.034194,
+          lng: 121.527139,
+          time: "2026.02.23 18:05",
+          photo: "1T9ZC6Ln9Mr1vJiGDDd7F7AHkR5kHXcxt",
+          thumb: "1LHGMvz15v9xyRRNYDogIMpVnkOT3EPnA",
+        },
+        {
+          id: 14,
+          code: "HPE-JSS-014",
+          lat: 25.027806,
+          lng: 121.526028,
+          time: "2026.03.02 08:31",
+          photo: "1W0L3EM9EKyWCzdLJl91eqJU--dtUTG_6",
+          thumb: "11HV_1WqKzsruZtXQWyVG0xambJVfyW7d",
+        },
+        {
+          id: 15,
+          code: "CVB-JGS-015",
+          lat: 25.041083,
+          lng: 121.537056,
+          time: "2026.03.02 08:45",
+          photo: "1tk_7eJYY6dYVIPgGmwxMNXHgsLJhe6IF",
+          thumb: "1RfsEvWgB31qeTVDEliGcXj5xW3sjRu2-",
+        },
+        {
+          id: 16,
+          code: "XYR-JGS-016",
+          lat: 25.034139,
+          lng: 121.536583,
+          time: "2026.03.02 08:59",
+          photo: "1iWNwV0PFrxuosEMaySoiQf28GuLYwOJr",
+          thumb: "1bK0FWsHwAiRH55cw-tUtuYUHQWJE2jaS",
+        },
+        {
+          id: 17,
+          code: "HPE-JGS-017",
+          lat: 25.025,
+          lng: 121.538167,
+          time: "2026.03.02 09:27",
+          photo: "13tHhDflLyuDFg2pbDzHqCfcuNvCuyWwK",
+          thumb: "1CY0DPByDROLJfw7F21hxgtm6GKCOhM98",
+        },
+        {
+          id: 18,
+          code: "HPE-XSS-018",
+          lat: 25.025806,
+          lng: 121.534028,
+          time: "2026.03.02 09:37",
+          photo: "1UG98RgrzKnC4xU_-OsybJp1Y4OYI1bCx",
+          thumb: "1i1gyYlSJbmu_7qzxGoehkNr8bYhAjRxE",
+        },
+        {
+          id: 19,
+          code: "NJE-GFN-019",
+          lat: 25.051972,
+          lng: 121.557278,
+          time: "2026.03.02 10:10",
+          photo: "1C9N5z6vR-t_zNkpT1Be8Tba9xGw4WqH-",
+          thumb: "1Ex8aqF9Szll7nmTzPKFUQfIDEATtf6S1",
+        },
+        {
+          id: 20,
+          code: "CVB-DHS-020",
+          lat: 25.045778,
+          lng: 121.548139,
+          time: "2026.03.02 10:29",
+          photo: "1o__cHD_khuP5JolNJj34J1WACjfJJ5bP",
+          thumb: "14tPjVnxgjBfPFRbyTkCg4qod6J2dxJTS",
+        },
+        {
+          id: 21,
+          code: "RAR-KLR-021",
+          lat: 25.045611,
+          lng: 121.567972,
+          time: "2026.03.02 11:09",
+          photo: "1Yel0wCKMdUmSxmb_qziWaXIS9smfm7_7",
+          thumb: "18HcY47pWeCygvYiwvPi2lZ-Rjuw9FIQV",
+        },
+        {
+          id: 22,
+          code: "CVB-YJR-022",
+          lat: 25.045611,
+          lng: 121.567972,
+          time: "2026.03.02 16:42",
+          photo: "1wLHuEiBJIVu-hgY6_WYhLDKWhfDB89AY",
+          thumb: "1N-IC-NyqpMftyXFZHOs3xT1zPX67U9oT",
+        },
+        {
+          id: 23,
+          code: "RAR-KLR-023",
+          lat: 25.037472,
+          lng: 121.561,
+          time: "2026.03.02 16:55",
+          photo: "135oPdImI1XtSbzYmciBIcC27qPC6Ktnv",
+          thumb: "1x34z0sNKrBE-WBDtScvJMy_v2SOk4uGC",
+        },
+        {
+          id: 24,
+          code: "RAR-AHR-024",
+          lat: 25.038444,
+          lng: 121.551806,
+          time: "2026.03.02 18:07",
+          photo: "1BS8TpVWNBYoe4i1AichtnBAs_UUj5eUA",
+          thumb: "185uhr4m0HW4sdIHoGHZMhC3wjE57KuyA",
+        },
+        {
+          id: 25,
+          code: "ZJR-WXR-025",
+          lat: 25.028278,
+          lng: 121.563889,
+          time: "2026.03.02 17:33",
+          photo: "1jz2UybPIdvTddmeM6BuB59jI7E_85d3R",
+          thumb: "1QjmjysZAZIGXPfpvb2SIp0emUvlly7Q5",
+        },
+      ];
+
+      const fullLocationsData = RAW_DATA.map((d) => ({
+        ...d,
+        isVisited: false,
+        photo: `https://lh3.googleusercontent.com/u/0/d/${d.photo}`,
+        thumbnail: `https://lh3.googleusercontent.com/u/0/d/${d.thumb}`,
+      }));
+
+      function App() {
+        const [view, setView] = useState("landing");
+        const [isPopupOpen, setIsPopupOpen] = useState(false);
+        const [searchQuery, setSearchQuery] = useState("");
+        const [selectedLoc, setSelectedLoc] = useState(null);
+        const [error, setError] = useState("");
+        const [locations, setLocations] = useState(fullLocationsData);
+        const [mapCenter, setMapCenter] = useState({
+          lat: 25.057917,
+          lng: 121.522389,
+        });
+        const [selectedImage, setSelectedImage] = useState(null);
+        const inputRef = useRef(null);
+
+        const updateMapCenter = (lat, lng) => setMapCenter({ lat, lng });
+
+        const handleSearch = (e) => {
+          if (e) e.preventDefault();
+          setError("");
+          const query = searchQuery
+            .trim()
+            .toUpperCase()
+            .replace(/[\u200B-\u200D\uFEFF]/g, "");
+          let targetIndex = locations.findIndex(
+            (loc) =>
+              loc.id.toString() === query || loc.code.toUpperCase() === query
+          );
+
+          if (targetIndex !== -1) {
+            const updated = locations.map((loc, idx) =>
+              idx === targetIndex ? { ...loc, isVisited: true } : loc
+            );
+            setLocations(updated);
+            setSelectedLoc(updated[targetIndex]);
+            updateMapCenter(updated[targetIndex].lat, updated[targetIndex].lng);
+            setSearchQuery("");
+          } else {
+            setError("好像打太多了，你要幫我們收集嗎~");
+          }
+        };
+
+        const visitedCount = locations.filter((l) => l.isVisited).length;
+
+        return (
+          <div className="flex items-center justify-center min-h-screen">
+            <div className="relative w-full max-w-[450px] h-screen bg-slate-900 overflow-hidden flex flex-col shadow-2xl">
+              {view === "landing" ? (
+                <div
+                  className="flex-1 flex flex-col items-center justify-start pt-32 p-10 text-center relative"
+                  style={{
+                    backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url(${ASSETS.landingBg})`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }}
+                >
+                  <img
+                    src={ASSETS.logo}
+                    alt="Logo"
+                    className="w-64 h-32 object-contain mb-2 drop-shadow-[0_0_15px_rgba(210,105,0,0.3)]"
+                  />
+                  <p className="text-[#D26900] uppercase text-xs tracking-[0.4em] font-black mb-10">
+                    {ASSETS.brandEnglish}
+                  </p>
+                  <button
+                    onClick={() => setView("main")}
+                    className="w-60 py-4 text-white rounded-full font-bold shadow-2xl bg-[#D26900] active:scale-95 transition-all"
+                  >
+                    啟動探索
+                  </button>
+                </div>
+              ) : (
+                <div
+                  className="flex-1 flex flex-col relative"
+                  style={{
+                    backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.95)), url(${ASSETS.mainBg})`,
+                    backgroundSize: "cover",
+                  }}
+                >
+                  <header className="bg-slate-900/60 backdrop-blur-xl p-4 flex justify-between items-center border-b border-white/5 z-20">
+                    <img
+                      src={ASSETS.logo}
+                      alt="Logo"
+                      className="w-20 h-10 object-contain"
+                    />
+                    <div className="bg-black/40 px-3 py-1 rounded-xl border border-white/10 text-[10px] font-black text-white flex items-center gap-1.5 shadow-lg">
+                      <span className="animate-bounce text-xs">🚬</span>
+                      <span>{visitedCount} / 25</span>
+                    </div>
+                  </header>
+
+                  <main className="flex-1 flex flex-col p-4 gap-3 overflow-hidden">
+                    <section className="h-1/2 bg-slate-800/40 rounded-[2rem] overflow-hidden border border-white/10 relative shadow-2xl">
+                      <iframe
+                        key={`map-${mapCenter.lat}-${mapCenter.lng}`}
+                        title="Map"
+                        width="100%"
+                        height="100%"
+                        frameBorder="0"
+                        style={{ opacity: 0.95 }}
+                        src={`https://maps.google.com/maps?q=${mapCenter.lat},${mapCenter.lng}&z=18&t=k&output=embed`}
+                      ></iframe>
+                      <div className="absolute top-4 left-4 bg-black/60 px-3 py-1.5 rounded-lg border border-white/10 text-[9px] backdrop-blur-md text-white/70">
+                        座標：{mapCenter.lat.toFixed(6)},{" "}
+                        {mapCenter.lng.toFixed(6)}
+                      </div>
+                    </section>
+
+                    <section className="h-1/2 bg-black/20 rounded-[2rem] border border-white/5 shadow-inner relative flex flex-col p-4 overflow-hidden">
+                      <div className="flex justify-between items-center mb-3 px-2">
+                        <h3 className="text-[10px] font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
+                          <Icon name="Image" size={10} /> Collection Gallery
+                        </h3>
+                        <div className="h-1 w-20 bg-white/10 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-[#D26900] transition-all duration-500"
+                            style={{ width: `${(visitedCount / 25) * 100}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                      <div className="flex-1 overflow-y-auto no-scrollbar pb-20">
+                        <div className="grid grid-cols-5 gap-2">
+                          {locations.map((loc) => (
+                            <div
+                              key={loc.id}
+                              onClick={() =>
+                                loc.isVisited
+                                  ? (updateMapCenter(loc.lat, loc.lng),
+                                    setSelectedImage(loc.thumbnail))
+                                  : null
+                              }
+                              className={`aspect-square rounded-xl border flex flex-col items-center justify-center relative transition-all duration-300 overflow-hidden group ${
+                                loc.isVisited
+                                  ? "bg-[#D26900]/10 border-[#D26900]/50 shadow-[0_0_10px_rgba(210,105,0,0.2)] hover:scale-105 active:scale-95 cursor-pointer"
+                                  : "bg-white/5 border-white/5 opacity-40"
+                              }`}
+                            >
+                              {loc.isVisited ? (
+                                <>
+                                  <img
+                                    src={loc.thumbnail}
+                                    className="w-full h-full object-cover animate-in fade-in"
+                                  />
+                                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center">
+                                    <Icon
+                                      name="ZoomIn"
+                                      size={14}
+                                      className="text-white"
+                                    />
+                                  </div>
+                                </>
+                              ) : (
+                                <>
+                                  <Icon
+                                    name="Lock"
+                                    size={12}
+                                    className="text-white/30"
+                                  />
+                                  <span className="text-[9px] font-mono text-white/20">
+                                    {loc.id}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      {!isPopupOpen && (
+                        <button
+                          onClick={() => setIsPopupOpen(true)}
+                          className="absolute bottom-6 right-6 w-14 h-14 text-white rounded-2xl shadow-xl flex items-center justify-center bg-[#D26900] z-30 hover:scale-110 active:scale-95 transition-all"
+                        >
+                          <Icon name="Search" size={24} />
+                        </button>
+                      )}
+                    </section>
+                  </main>
+
+                  {isPopupOpen && (
+                    <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-lg z-40 flex items-end">
+                      <div className="bg-slate-900 w-full rounded-t-[3rem] p-8 border-t border-white/10 shadow-2xl animate-in slide-in-from-bottom duration-300">
+                        <div className="flex justify-between items-center mb-6">
+                          <div className="flex items-center gap-2 text-[#D26900]">
+                            <Icon name="MousePointer2" size={16} />
+                            <h3 className="text-lg font-bold text-white">
+                              點位詳情
+                            </h3>
+                          </div>
+                          <button
+                            onClick={() => {
+                              setIsPopupOpen(false);
+                              setSelectedLoc(null);
+                              setError("");
+                            }}
+                            className="p-2.5 bg-white/5 rounded-full text-slate-400 hover:text-white"
+                          >
+                            <Icon name="X" size={18} />
+                          </button>
+                        </div>
+                        <form onSubmit={handleSearch} className="space-y-6">
+                          <div className="flex items-center bg-white/5 border-2 border-white/10 rounded-2xl p-1 focus-within:border-[#D26900] transition-all overflow-hidden">
+                            <input
+                              autoFocus
+                              type="text"
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              placeholder="輸入編號或代碼"
+                              className="flex-1 bg-transparent px-5 py-4 text-white outline-none font-mono text-sm"
+                            />
+                            <button
+                              type="submit"
+                              className="h-12 px-8 rounded-xl font-bold text-white bg-[#D26900]"
+                            >
+                              解鎖
+                            </button>
+                          </div>
+                          {error && (
+                            <p className="text-red-400 text-[11px] font-bold flex items-center gap-1 animate-pulse">
+                              <Icon name="AlertCircle" size={12} /> {error}
+                            </p>
+                          )}
+                          {selectedLoc && (
+                            <div className="group bg-white/5 rounded-[2rem] p-5 border border-white/10 flex gap-5 border-l-4 border-l-[#D26900] animate-in zoom-in-95">
+                              <img
+                                src={selectedLoc.photo}
+                                className="w-24 h-24 rounded-2xl object-cover shadow-lg cursor-pointer hover:scale-105"
+                                onClick={() =>
+                                  setSelectedImage(selectedLoc.photo)
+                                }
+                              />
+                              <div className="flex-1 flex flex-col justify-center">
+                                <span className="text-[8px] font-black text-[#D26900] tracking-[0.3em] mb-1 uppercase">
+                                  Unlocked Success
+                                </span>
+                                <h4 className="text-sm font-bold text-white mb-2">
+                                  {selectedLoc.code}
+                                </h4>
+                                <div className="flex gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      updateMapCenter(
+                                        selectedLoc.lat,
+                                        selectedLoc.lng
+                                      );
+                                      setIsPopupOpen(false);
+                                    }}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-[10px] text-white font-bold border border-white/5"
+                                  >
+                                    <Icon name="Eye" size={12} /> 地圖查看
+                                  </button>
+                                  <span className="text-[9px] text-white/30 self-center font-mono">
+                                    {selectedLoc.time}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </form>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedImage && (
+                    <div
+                      className="absolute inset-0 bg-black/95 z-50 flex items-center justify-center p-4 animate-in fade-in cursor-zoom-out"
+                      onClick={() => setSelectedImage(null)}
+                    >
+                      <div className="absolute inset-0 overflow-hidden opacity-30">
+                        <img
+                          src={selectedImage}
+                          className="w-full h-full object-cover blur-2xl scale-110"
+                        />
+                      </div>
+                      <div className="relative w-full max-w-sm aspect-[3/4] flex items-center justify-center animate-in zoom-in-95 duration-500">
+                        <img
+                          src={selectedImage}
+                          className="max-w-full max-h-full rounded-2xl object-contain shadow-[0_0_50px_rgba(0,0,0,0.8)] border border-white/10"
+                        />
+                        <button className="absolute -top-12 right-0 p-2 bg-white/10 rounded-full text-white">
+                          <Icon name="X" size={24} />
+                        </button>
+                        <p className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-white/40 text-[10px] font-medium tracking-widest uppercase text-center w-full">
+                          Tap anywhere to close
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
